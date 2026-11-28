@@ -405,19 +405,23 @@
   /* ---------- Venomous w rogu: szybkie odpowiedzi (shared/qa.js) ----------
      paleta widżetu: granat marki, róż i cyjan jako akcenty — tylko jednolite kolory */
   .qa{--qa-bg:#0a1322;--qa-head:#101b33;--qa-bubble:#0f1a2f;--qa-line:#1d2a45;--qa-chip:#0b2236;--qa-chip-line:#1f6a86;--qa-chip-hover:#0f2d47;--qa-human:#2a0f35;--qa-human-line:#8a1f78;--qa-field:#050a0f}
-  .pet{--s:.46;display:block;flex:none;width:calc(192px * var(--s));height:calc(208px * var(--s));background:url(assets/venomous-pet.webp) 0 0/calc(1536px * var(--s)) calc(2288px * var(--s)) no-repeat}
-  .pet-mini{--s:.24}
-  .qa-fab{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:80;padding:0;border:0;background:none;filter:drop-shadow(0 12px 18px rgba(0,0,0,.6));transition:transform .2s}
-  .qa-fab:hover{transform:translateY(-3px)}
-  .qa-fab:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:18px}
-  .qa-badge{position:absolute;top:2px;right:0;width:24px;height:24px;border-radius:50%;background:var(--pink);color:#fff;font:400 17px/24px var(--display);text-align:center;box-shadow:0 0 0 3px var(--bg)}
+  .pet{--s:.24;display:block;flex:none;width:calc(192px * var(--s));height:calc(208px * var(--s));background:url(assets/venomous-pet.webp) 0 0/calc(1536px * var(--s)) calc(2288px * var(--s)) no-repeat}
+  /* przycisk w rogu: pająk siedzi spokojnie w kole; po otwarciu okna koło płynnie zmienia się w „zamknij” */
+  .qa-fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:80;width:72px;height:72px;padding:0;border:2px solid var(--pink);border-radius:50%;background:var(--qa-head);display:grid;place-items:center;box-shadow:0 12px 28px rgba(0,0,0,.55);transition:border-color .2s}
+  .qa-fab:hover{border-color:var(--cyan)}
+  .qa-fab:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+  .qa-fab .pet{--s:.34;grid-area:1/1;transition:opacity .2s,transform .2s}
+  .qa-fab .qa-x{grid-area:1/1;width:26px;height:26px;color:var(--text);opacity:0;transform:rotate(-90deg) scale(.5);transition:opacity .2s,transform .2s}
+  .qa.is-open .qa-fab .pet{opacity:0;transform:scale(.6)}
+  .qa.is-open .qa-fab .qa-x{opacity:1;transform:none}
+  .qa-badge{position:absolute;top:-3px;right:-3px;width:22px;height:22px;border-radius:50%;background:var(--pink);color:#fff;font:400 15px/22px var(--display);text-align:center;box-shadow:0 0 0 2px var(--bg)}
   .qa.is-open .qa-badge{display:none}
   .qa-fab-label{display:none}
-  .qa-teaser{position:fixed;right:calc(max(12px,env(safe-area-inset-right,0px)) + 92px);bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;align-items:flex-start;max-width:250px;background:var(--qa-head);border:1px solid var(--cyan);border-radius:14px 14px 4px 14px;box-shadow:0 16px 34px rgba(0,0,0,.55)}
+  .qa-teaser{position:fixed;right:calc(max(16px,env(safe-area-inset-right,0px)) + 86px);bottom:calc(30px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;align-items:flex-start;max-width:250px;background:var(--qa-head);border:1px solid var(--cyan);border-radius:14px 14px 4px 14px;box-shadow:0 16px 34px rgba(0,0,0,.55)}
   .qa-teaser-t{border:0;background:none;color:var(--text);font:400 13.5px/1.45 var(--mono);text-align:left;padding:11px 2px 11px 14px}
   .qa-teaser-x{border:0;background:none;color:var(--text-3);padding:9px;display:grid;place-items:center}
   .qa-teaser-x svg,.qa-close svg{width:16px;height:16px}
-  .qa-panel{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(112px + env(safe-area-inset-bottom,0px));z-index:85;width:390px;max-width:calc(100vw - 24px);height:min(580px,calc(100vh - 150px));display:flex;flex-direction:column;background:var(--qa-bg);border:1px solid var(--qa-line);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.7);overflow:hidden}
+  .qa-panel{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(102px + env(safe-area-inset-bottom,0px));z-index:85;width:390px;max-width:calc(100vw - 24px);height:min(580px,calc(100vh - 150px));display:flex;flex-direction:column;background:var(--qa-bg);border:1px solid var(--qa-line);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.7);overflow:hidden}
   .qa-head{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;background:var(--qa-head);border-bottom:2px solid var(--pink)}
   .qa-who{display:flex;flex-direction:column;gap:3px;min-width:0;margin-right:auto}
   .qa-title{font:400 25px/1 var(--display);letter-spacing:.05em}
@@ -430,6 +434,7 @@
   .qa-log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
   .qa-msg{max-width:90%;padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.55}
   .qa-msg p{margin:0}
+  .qa-hint{display:block;margin-top:8px;font-size:12.5px;line-height:1.5;color:var(--text-2)}
   .qa-msg.bot{align-self:flex-start;background:var(--qa-bubble);border:1px solid var(--qa-line);border-bottom-left-radius:4px}
   .qa-msg.me{align-self:flex-end;background:var(--pink);color:#fff;border-bottom-right-radius:4px}
   .qa-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
@@ -457,15 +462,16 @@
   .qa-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   :root[lang="uk"] .qa-title{text-transform:uppercase}
   @media (max-width:600px){
-    .pet{--s:.36}
-    .pet-mini{--s:.22}
+    .qa-fab{width:62px;height:62px;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+    .qa-fab .pet{--s:.29}
     .qa-panel{left:8px;right:8px;width:auto;max-width:none;bottom:calc(8px + env(safe-area-inset-bottom,0px));height:min(80vh,640px)}
     .qa.is-open .qa-fab{display:none}
-    .qa-teaser{right:calc(max(12px,env(safe-area-inset-right,0px)) + 72px);bottom:calc(44px + env(safe-area-inset-bottom,0px));max-width:210px}
+    .qa-teaser{right:calc(max(12px,env(safe-area-inset-right,0px)) + 72px);bottom:calc(22px + env(safe-area-inset-bottom,0px));max-width:210px}
     .qa-foot{flex-direction:column;align-items:stretch}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
+<script>window.I18N_V = "42a056adb9";</script>
 </head>
 <body>
 
@@ -932,7 +938,8 @@
   async function load(code){
     if(code === 'pl' || cache[code]) return true;
     try {
-      const r = await fetch(`i18n/${code}.json`);
+      /* I18N_V (wersja www) wymusza pobranie nowego słownika po aktualizacji strony */
+      const r = await fetch(`i18n/${code}.json${window.I18N_V ? '?v=' + window.I18N_V : ''}`);
       if(!r.ok) throw new Error('HTTP ' + r.status);
       cache[code] = await r.json();
       return true;
@@ -1101,16 +1108,20 @@
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const fold = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l')
     .replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  /* słowa, które nic nie mówią o temacie pytania (w językach strony) */
-  const STOP = new Set(('jak czy ile dla jest sie się nie tak też moge mogę mozna można jaki jaka jakie kiedy gdzie '
-    + 'the and for you can how what are does with your from have this that when where which '
-    + 'wie was ist und der die das mit für ich kann gibt wann wo welche euch ihr '
-    + 'jak jsou jaký jaká jaké kdy kde mohu muzu můžu '
-    + 'як чи для що коли можна який яка які ваш '
-    + 'que por con los las una para como cuando donde puedo '
-    + 'les des une est pour avec vous qui quand comment quel quelle peut '
-    + 'che per con una come sono dei del quando dove posso').split(' ').map(fold));
-  const words = s => fold(s).split(' ').filter(w => w.length >= 3 && !STOP.has(w));
+  /* słowa, które nic nie mówią o temacie pytania — osobno dla każdego języka (włoskie „come” to „jak”, hiszpańskie — „je”) */
+  const STOPS = {
+    pl:'jak czy ile dla jest sie się nie tak też moge mogę mozna można jaki jaka jakie kiedy gdzie',
+    en:'the and for you can how what are does with your from have this that when where which much many get they them their there will would could should any',
+    de:'wie was ist und der die das mit für ich kann gibt wann welche euch ihr viel',
+    cs:'jak jsou jaký jaká jaké kdy kde mohu můžu kolik',
+    uk:'як чи для що коли можна який яка які ваш скільки',
+    es:'que por con los las una para como cuando donde puedo cuanto cuanta cuantos cuantas',
+    fr:'les des une est pour avec vous qui quand comment quel quelle peut combien',
+    it:'che per con una come sono dei del quando dove posso quanto quanta quanti quante',
+  };
+  const stopCache = {};
+  const stop = () => { const l = window.I18N ? I18N.lang : 'pl'; return stopCache[l] || (stopCache[l] = new Set((STOPS[l] || STOPS.pl).split(' ').map(fold))); };
+  const words = s => { const st = stop(); return fold(s).split(' ').filter(w => w.length >= 3 && !st.has(w)); };
   /* to samo słowo w innej odmianie: wspólny początek (5 liter), krótsze słowo jako początek dłuższego */
   const same = (a, b) => { const x = a.slice(0, 5), y = b.slice(0, 5); return x === y || (x.length < 5 && y.startsWith(x)) || (y.length < 5 && x.startsWith(y)); };
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1146,7 +1157,7 @@
       const q = words(text);
       if(!q.length) return [];
       return entries().map(e => {
-        const k = words(t(e.keys || '')), qq = words(t(e.q) + ' ' + t(e.chip || '')), a = words(strip(answer(e)));
+        const k = words(t(e.keys || '')), qq = words(t(e.q) + ' ' + t(e.chip || '')), a = words(strip(answer(e)) + ' ' + (e.link ? t(e.link.label) : ''));
         let s = 0;
         for(const w of q){
           if(k.some(x => same(w, x))) s += 3;
@@ -1163,14 +1174,14 @@
       ? `<a class="qa-link" href="#" data-scroll="${l.scroll}">${t(l.label)} →</a>`
       : `<a class="qa-link" href="${l.href}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener"' : ''}>${t(l.label)} →</a>`;
     function bubble(m){
-      if(m.who === 'me') return `<div class="qa-msg me">${m.id ? esc(strip(t(byId(m.id) ? byId(m.id).q : m.id))) : esc(m.text)}</div>`;
+      if(m.who === 'me') return `<div class="qa-msg me">${esc(m.id ? strip(t(byId(m.id) ? byId(m.id).q : m.id)) : m.pl ? strip(t(m.pl)) : m.text)}</div>`;
       if(m.kind === 'typing') return `<div class="qa-msg bot"><span class="qa-typing" aria-hidden="true"><i></i><i></i><i></i></span></div>`;
       let body = '';
       if(m.kind === 'greet') body = `<p>${typeof cfg.greeting === 'function' ? cfg.greeting() : t(cfg.greeting)}</p>${chips(chipIds(), cfg.chipsTitle)}`;
       else if(m.kind === 'a'){ const e = byId(m.id); body = e ? `<p>${answer(e)}</p>${linkHTML(e.link)}${chips(m.related.filter(byId), cfg.moreTitle)}` : ''; }
       else if(m.kind === 'none') body = `<p>${t(cfg.noMatch)}</p>${chips(chipIds().slice(0, 4))}<button type="button" class="qa-chip qa-chip-human">${t(cfg.humanLabel)}</button>`;
       else if(m.kind === 'human') body = cfg.human();
-      else if(m.kind === 'text') body = `<p>${t(m.pl)}</p>`;
+      else if(m.kind === 'text') body = `<p>${typeof m.pl === 'function' ? m.pl() : t(m.pl)}</p>`;
       return body ? `<div class="qa-msg bot">${body}</div>` : '';
     }
     /* po każdej zmianie widać ostatnie pytanie i początek odpowiedzi (a przy powitaniu — górę rozmowy) */
@@ -1204,7 +1215,7 @@
         reply(() => { asked.add(id); return {who:'bot', kind:'a', id, related: also.length ? also : nextIds(id)}; }, 'found');
       } else reply(() => ({who:'bot', kind:'none'}), 'none');
     }
-    function human(){ flush(); msgs.push({who:'me', text: strip(t(cfg.humanLabel))}); reply(() => ({who:'bot', kind:'human'}), 'found'); }
+    function human(){ flush(); msgs.push({who:'me', pl: cfg.humanLabel}); reply(() => ({who:'bot', kind:'human'}), 'found'); }
     function say(pl, mood){ flush(); reply(() => ({who:'bot', kind:'text', pl}), mood); }
 
     /* ---------- okno ---------- */
@@ -1250,7 +1261,7 @@
       if(el.classList.contains('qa-teaser-x')) return hideTeaser();
       if(el.classList.contains('qa-chip-human') || el.classList.contains('qa-human')) return human();
       if(el.classList.contains('qa-chip')) return ask(el.dataset.q);
-      if(el.classList.contains('qa-feed')){ if(cfg.feed) cfg.feed(say); return; }
+      if(el.classList.contains('qa-feed')){ if(cfg.feed){ flush(); msgs.push({who:'me', pl: cfg.feedLabel}); cfg.feed(say); } return; }
       if(el.classList.contains('qa-copy')){
         const text = el.dataset.copy, done = () => { el.textContent = t(cfg.copiedLabel || 'Skopiowano'); };
         const pick = () => { const r = document.createRange(); r.selectNodeContents(el.previousElementSibling || el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
@@ -1309,13 +1320,14 @@
     const ROWS = {idle:[0, [280, 110, 110, 140, 140, 320], true], waving:[3, [140, 140, 140, 280]], jumping:[4, [140, 140, 140, 140, 280]], failed:[5, [140, 140, 140, 140, 140, 140, 140, 240]], running:[7, [120, 120, 120, 120, 120, 220], true]};
     const HEART = [[4, 0, 120], [4, 1, 120], [4, 2, 120], [3, 1, 120], [3, 2, 120], [4, 3, 120], [4, 4, 160], [3, 0, 120], [3, 1, 120], [3, 2, 120], [0, 2, 180], [0, 0, 180]];
     class Pet {
-      constructor(el){ this.el = el; this.timer = 0; this.play('idle'); }
+      constructor(el, calm){ this.el = el; this.calm = calm; this.timer = 0; this.play('idle'); }
       frame(r, c){ const s = parseFloat(getComputedStyle(this.el).getPropertyValue('--s')) || .4; this.el.style.backgroundPosition = `${-c * 192 * s}px ${-r * 208 * s}px`; }
       play(name){
         clearTimeout(this.timer);
         if(matchMedia('(prefers-reduced-motion: reduce)').matches){ this.frame(0, 0); return; }
+        if(this.calm) name = 'idle';
         const [row, durs, loop] = ROWS[name] || ROWS.idle;
-        const seq = name === 'heart' ? HEART : durs.map((d, c) => [row, c, d]);
+        const seq = name === 'heart' ? HEART : durs.map((d, c) => [row, c, this.calm ? d * 1.5 : d]);
         let i = 0;
         const step = () => {
           const [r, c, d] = seq[i++];
@@ -1327,12 +1339,20 @@
       }
     }
     const MOODS = {hello:'waving', typing:'running', found:'jumping', none:'failed', feed:'heart'};
-    let pets = [];
+    /* „Nakarm”: pająk w nagłówku tańczy, a w zamian podaje ciekawostkę (kolejną przy każdym karmieniu) */
+    const FACTS = [
+      'Pająki nie gryzą jedzenia: wstrzykują do ofiary soki trawienne i wypijają ją jak koktajl.',
+      'Przy wylince ptasznik zrzuca całą skórę, łącznie z wyściółką płuc i żołądka.',
+      'Pająk może odbudować utraconą nogę: odrasta stopniowo przy kolejnych wylinkach.',
+      'Samice wielu ptaszników żyją ponad 20 lat, a samce zwykle tylko kilka.',
+      'Ptaszniki widzą słabo: świat poznają głównie przez czułe włoski na nogach.',
+    ];
+    let fed = 0;
     const qa = QA.mount({
-      fab: '<span class="pet" aria-hidden="true"></span><span class="qa-badge" aria-hidden="true">?</span>',
-      headArt: '<span class="pet pet-mini" aria-hidden="true"></span>',
+      fab: '<span class="pet pet-fab" aria-hidden="true"></span><svg class="qa-x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="qa-badge" aria-hidden="true">?</span>',
+      headArt: '<span class="pet pet-head" aria-hidden="true"></span>',
       title: 'Venomous', subtitle: 'szybkie odpowiedzi',
-      greeting: 'Siemanko! Tu Venomous ze sklepu Venomous Art. Wybierz pytanie albo napisz własne, odpowiem od razu.',
+      greeting: () => `${t('Siemanko! Tu Venomous ze sklepu Venomous Art. Wybierz pytanie albo napisz własne, odpowiem od razu.')}<br><small class="qa-hint">${t('Głodny? Kliknij „{feed}”, a w zamian zdradzę Ci ciekawostkę o pająkach.', {feed: t('🐛 Nakarm')})}</small>`,
       chipsTitle: 'Najczęstsze pytania', moreTitle: 'Może jeszcze:',
       noMatch: 'Hmm, tego nie mam w swojej ściądze. Wybierz temat poniżej albo napisz do człowieka.',
       humanLabel: 'Napisz do człowieka',
@@ -1341,12 +1361,13 @@
       placeholder: 'Napisz pytanie…', inputLabel: 'Twoje pytanie', sendLabel: 'Wyślij', closeLabel: 'Zamknij',
       note: 'Odpowiedzi z FAQ sklepu. Ceny i dostępność sprawdzisz w koszyku.',
       teaser: 'Pytanie? Odpowiem od razu.', fabLabel: 'Zapytaj Venomousa',
-      feedLabel: '🐛 Nakarm', feed: say => say('Mniam! Dzięki za świerszcza. Mogę odpowiadać dalej.', 'feed'),
+      feedLabel: '🐛 Nakarm', feed: say => { const fact = FACTS[fed++ % FACTS.length]; say(() => `${t('Mniam, dzięki! W zamian ciekawostka:')}<br><b>${t(fact)}</b>`, 'feed'); },
       entries: () => entries,
       chips: () => ['ship', 'guarantee', 'hours', 'tickets', 'promo', 'starter'],
-      react: mood => pets.forEach(p => p.play(MOODS[mood] || 'idle')),
+      react: mood => head && head.play(MOODS[mood] || 'idle'),
     });
-    pets = [...qa.root.querySelectorAll('.pet')].map(el => new Pet(el));
+    new Pet(qa.root.querySelector('.pet-fab'), true);
+    const head = new Pet(qa.root.querySelector('.pet-head'));
   })();
 </script>
 </body>
