@@ -427,11 +427,10 @@
      paleta widżetu: granat marki, róż i cyjan jako akcenty — tylko jednolite kolory */
   .qa{--qa-bg:#0a1322;--qa-head:#101b33;--qa-bubble:#0f1a2f;--qa-line:#1d2a45;--qa-chip:#0b2236;--qa-chip-line:#1f6a86;--qa-chip-hover:#0f2d47;--qa-human:#2a0f35;--qa-human-line:#8a1f78;--qa-field:#050a0f}
   .pet{--s:.24;display:block;flex:none;width:calc(192px * var(--s));height:calc(208px * var(--s));background:url(assets/venomous-pet.webp) 0 0/calc(1536px * var(--s)) calc(2288px * var(--s)) no-repeat}
-  /* przycisk w rogu: pająk siedzi spokojnie w kole; po otwarciu okna koło płynnie zmienia się w „zamknij” */
-  /* pająk siedzi swobodnie w rogu i zostaje na miejscu; okno rozmowy to dymek, który z niego wychodzi */
+  /* jedyny pająk widżetu: siedzi swobodnie w rogu i zostaje na miejscu; okno rozmowy to dymek, który z niego wychodzi, a karmienie dzieje się przy nim */
   .qa-fab{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(2px + env(safe-area-inset-bottom,0px));z-index:86;padding:0;border:0;background:none;display:block;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}
   .qa-fab:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:14px}
-  .qa-fab .pet{--s:.44}
+  .qa-fab .pet,.qa-fab .vm-fx{--s:.44}
   .qa-badge{position:absolute;top:8px;right:2px;width:22px;height:22px;border-radius:50%;background:var(--pink);color:#fff;font:400 15px/22px var(--display);text-align:center;box-shadow:0 0 0 2px var(--bg)}
   .qa.is-open .qa-badge{display:none}
   .qa-fab-label{display:none}
@@ -441,7 +440,7 @@
   .qa-teaser-x svg,.qa-close svg{width:16px;height:16px}
   .qa-panel{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(100px + env(safe-area-inset-bottom,0px));z-index:85;width:390px;max-width:calc(100vw - 24px);height:min(580px,calc(100vh - 140px));display:flex;flex-direction:column;background:var(--qa-bg);border:1px solid var(--qa-line);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.7)}
   .qa-panel::after{content:"";position:absolute;right:34px;bottom:-9px;width:16px;height:16px;background:var(--qa-head);border-right:1px solid var(--qa-line);border-bottom:1px solid var(--qa-line);transform:rotate(45deg)}
-  .qa-head{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;background:var(--qa-head);border-bottom:2px solid var(--pink);border-radius:17px 17px 0 0}
+  .qa-head{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;background:var(--qa-head);border-bottom:2px solid var(--pink);border-radius:17px 17px 0 0}
   .qa-who{display:flex;flex-direction:column;gap:3px;min-width:0;margin-right:auto}
   .qa-title{font:400 25px/1 var(--display);letter-spacing:.05em}
   .qa-sub{display:flex;align-items:center;gap:7px;font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-2)}
@@ -482,7 +481,7 @@
   :root[lang="uk"] .qa-title{text-transform:uppercase}
   @media (max-width:600px){
     .qa-fab{right:max(10px,env(safe-area-inset-right,0px));bottom:env(safe-area-inset-bottom,0px)}
-    .qa-fab .pet{--s:.36}
+    .qa-fab .pet,.qa-fab .vm-fx{--s:.36}
     .qa-panel{left:8px;right:8px;width:auto;max-width:none;bottom:calc(80px + env(safe-area-inset-bottom,0px));height:min(68vh,560px)}
     .qa-panel::after{right:28px}
     .qa-teaser{right:calc(max(10px,env(safe-area-inset-right,0px)) + 74px);bottom:calc(36px + env(safe-area-inset-bottom,0px));max-width:210px}
@@ -1212,10 +1211,11 @@
       log.scrollTop = last ? log.scrollTop + last.getBoundingClientRect().top - log.getBoundingClientRect().top - 10 : 0;
     }
     function flush(){ if(!pending) return; clearTimeout(pending.timer); const p = pending; pending = null; msgs.pop(); msgs.push(p.make()); react(p.mood); }
-    function reply(make, mood){
+    /* delay: jak długo widać „pisze…” (np. dłużej, gdy maskotka akurat je) */
+    function reply(make, mood, delay){
       flush();
       msgs.push({who:'bot', kind:'typing'}); render(); react('typing');
-      pending = {make, mood, timer: setTimeout(() => { pending = null; msgs.pop(); msgs.push(make()); render(); react(mood); }, reduced() ? 120 : 560)};
+      pending = {make, mood, timer: setTimeout(() => { pending = null; msgs.pop(); msgs.push(make()); render(); react(mood); }, reduced() ? 120 : delay || 560)};
     }
     const nextIds = id => chipIds().filter(x => x !== id && !asked.has(x)).slice(0, 3);
     function ask(id){
@@ -1237,7 +1237,7 @@
       } else reply(() => ({who:'bot', kind:'none'}), 'none');
     }
     function human(){ flush(); msgs.push({who:'me', pl: cfg.humanLabel}); reply(() => ({who:'bot', kind:'human'}), 'found'); }
-    function say(pl, mood){ flush(); reply(() => ({who:'bot', kind:'text', pl}), mood); }
+    function say(pl, mood, delay){ flush(); reply(() => ({who:'bot', kind:'text', pl}), mood, delay); }
 
     /* ---------- okno ---------- */
     function labels(){
@@ -1305,29 +1305,29 @@
 </script>
 <script>
 /* Venomous w rogu: szybkie odpowiedzi z oryginalną maskotką sklepu (arkusz klatek z venomousart.pl, 1:1).
+   Na stronie jest tylko jeden pająk: ten w rogu. Okno rozmowy wychodzi z niego jak dymek, a on reaguje na rozmowę.
    Animacja używa tylko klatek, w których postać stoi w miejscu: spoczynek z mrugnięciem, rozglądanie się, smutek.
    Klatki z machaniem i skokiem (przesuwają postać w kadrze) oraz z laptopem są pominięte.
-   „Nakarm”: w rozmowie większy Venomous zjada gąsienicę, mruży oczy, lecą serduszka i dostajesz losową ciekawostkę.
+   „Nakarm”: gąsienica podpełza do pająka w rogu, on ją zjada, mruży oczy, lecą serduszka, a w rozmowie dostajesz losową ciekawostkę.
    Odpowiedzi pochodzą z FAQ i treści tej strony, więc działają bez serwera i w każdym języku. Wymaga shared/i18n.js i shared/qa.js. */
 (function(){
   const {t} = I18N;
+  /* scenka karmienia rysowana nad pająkiem w rogu, w jednostkach jego klatki (192 × 208): usta ok. (96, 122) */
   const css = `
-  .vm-stage{position:relative;display:block;width:150px;height:121px;margin:4px 0 10px}
-  .vm-stage .pet{--s:.68;position:absolute;left:50%;bottom:0;margin-left:calc(-96px * var(--s));transform-origin:50% 84%}
-  .vm-stage svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
-  .vm-bug{opacity:0}
-  .vm-hearts path{opacity:0}
-  .vm-stage.live .pet{animation:vm-chomp 1.9s ease-in-out forwards,vm-face 1.9s steps(1) forwards}
-  @keyframes vm-chomp{0%,46%{transform:none}52%{transform:scale(1.04,.93)}58%{transform:none}64%{transform:scale(1.04,.93)}70%,100%{transform:none}}
-  @keyframes vm-face{0%,68%{background-position:0 0}70%,100%{background-position:calc(-3 * 192px * var(--s)) 0}}
-  .vm-stage.live .vm-bug{animation:vm-crawl 1.9s ease-in-out forwards}
-  @keyframes vm-crawl{0%{opacity:0;transform:translateX(34px)}10%{opacity:1;transform:translateX(30px)}48%{opacity:1;transform:translateX(0)}58%{opacity:0;transform:translateX(-5px) scale(.35)}100%{opacity:0;transform:translateX(-5px) scale(.35)}}
-  .vm-stage.live .vm-hearts path{animation:vm-heart 1.9s ease-out forwards}
-  .vm-stage.live .vm-hearts path:nth-child(2){animation-delay:.15s}
-  .vm-stage.live .vm-hearts path:nth-child(3){animation-delay:.3s}
-  @keyframes vm-heart{0%,62%{opacity:0;transform:translateY(6px) scale(.6)}72%{opacity:1}100%{opacity:0;transform:translateY(-22px) scale(1)}}
-  .vm-bug,.vm-hearts path{transform-box:fill-box;transform-origin:center}
-  @media (prefers-reduced-motion:reduce){.vm-stage .pet,.vm-bug,.vm-hearts path{animation:none!important}}`;
+  .vm-fx{position:absolute;left:calc(-150px * var(--s));top:calc(-60px * var(--s));width:calc(342px * var(--s));height:calc(268px * var(--s));pointer-events:none}
+  .vm-fx svg{display:block;width:100%;height:100%;overflow:visible}
+  .vm-bug,.vm-hearts path{opacity:0;transform-box:fill-box}
+  .vm-bug{transform-origin:83.2% 61.8%}
+  .vm-hearts path{transform-origin:center}
+  .vm-fx.go .vm-bug{animation:vm-crawl 1.4s cubic-bezier(.45,.05,.55,.95) forwards}
+  @keyframes vm-crawl{0%{opacity:0;transform:none}10%{opacity:1}55%{opacity:1;transform:translate(80px,0)}76%{opacity:1;transform:translate(118px,-26px) scale(.85)}92%{opacity:1;transform:translate(150px,-36px) scale(.4)}100%{opacity:0;transform:translate(154px,-38px) scale(.2)}}
+  .qa-fab .pet.chomp{transform-origin:50% 82%;animation:vm-chomp .32s ease-in-out 1.12s 2}
+  @keyframes vm-chomp{0%,100%{transform:none}50%{transform:scale(1.035,.94)}}
+  .vm-fx.go .vm-hearts path{animation:vm-heart 1.1s ease-out 1.5s forwards}
+  .vm-fx.go .vm-hearts path:nth-child(2){animation-delay:1.62s}
+  .vm-fx.go .vm-hearts path:nth-child(3){animation-delay:1.74s}
+  @keyframes vm-heart{0%{opacity:0;transform:translateY(8px) scale(.5)}25%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-34px) scale(1)}}
+  @media (prefers-reduced-motion:reduce){.vm-fx *,.qa-fab .pet{animation:none!important}}`;
   const style = document.createElement('style');
   style.textContent = css;
   document.head.appendChild(style);
@@ -1366,22 +1366,41 @@
     peek: {f:[[9, 0, 160], [9, 1, 160], [9, 2, 260], [9, 1, 160], [9, 0, 220]]},
     sad:  {f:[[5, 0, 140], [5, 1, 140], [5, 2, 140], [5, 3, 140], [5, 4, 140], [5, 5, 140], [5, 6, 140], [5, 7, 260]]},
   };
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   class Pet {
-    constructor(el, calm){ this.el = el; this.calm = calm; this.timer = 0; this.play('idle'); }
+    constructor(el, fx){ this.el = el; this.fx = fx; this.timer = 0; this.eating = false; this.play('idle'); }
     frame(r, c){ const s = parseFloat(getComputedStyle(this.el).getPropertyValue('--s')) || .3; this.el.style.backgroundPosition = `${-c * 192 * s}px ${-r * 208 * s}px`; }
+    /* nastrój z rozmowy; w spoczynku mruga spokojniej. Podczas jedzenia nic mu nie przerywa. */
     play(name){
+      if(this.eating) return;
       clearTimeout(this.timer);
-      if(matchMedia('(prefers-reduced-motion: reduce)').matches){ this.frame(0, 0); return; }
-      const {f, loop} = SEQ[this.calm ? 'idle' : name] || SEQ.idle;
+      if(still()){ this.frame(0, 0); return; }
+      const {f, loop} = SEQ[name] || SEQ.idle, slow = name === 'idle' || !SEQ[name] ? 1.5 : 1;
       let i = 0;
       const step = () => {
         const [r, c, d] = f[i++];
         this.frame(r, c);
-        const wait = this.calm ? d * 1.5 : d;
-        if(i < f.length) this.timer = setTimeout(step, wait);
-        else this.timer = setTimeout(() => loop ? (i = 0, step()) : this.play('idle'), wait);
+        if(i < f.length) this.timer = setTimeout(step, d * slow);
+        else this.timer = setTimeout(() => loop ? (i = 0, step()) : this.play('idle'), d * slow);
       };
       step();
+    }
+    /* gąsienica podpełza i znika w pyszczku, dwa kęsy, potem zmrużone oczy i serduszka */
+    eat(){
+      clearTimeout(this.timer);
+      this.eating = true;
+      this.frame(0, 0);
+      [this.fx, this.el].forEach(x => x.classList.remove('go', 'chomp'));
+      void this.el.offsetWidth;
+      this.fx.classList.add('go'); this.el.classList.add('chomp');
+      this.timer = setTimeout(() => {
+        this.frame(0, 3);
+        this.timer = setTimeout(() => {
+          this.eating = false;
+          this.fx.classList.remove('go'); this.el.classList.remove('chomp');
+          this.play('idle');
+        }, still() ? 700 : 1000);
+      }, still() ? 0 : 1500);
     }
   }
   const MOODS = {hello:'peek', typing:'look', found:'idle', none:'sad', feed:'idle'};
@@ -1400,15 +1419,14 @@
     lastFact = order.shift();
     return FACTS[lastFact];
   };
-  const BUG = '<svg class="vm-bug" viewBox="0 0 124 100" aria-hidden="true"><g stroke="#6b3f0f" stroke-width="1.3"><circle cx="86" cy="63" r="4.3" fill="#ffd23f"/><circle cx="79.5" cy="63.6" r="4.6" fill="#ffd23f"/><circle cx="73" cy="63" r="4.9" fill="#ffd23f"/><circle cx="66" cy="61.6" r="5.4" fill="#ff9f1c"/></g><circle cx="64.2" cy="60.4" r="1.1" fill="#2a1420"/><path d="M66 56.4 64.6 53.2M68.6 56.8l.6-3.4" stroke="#6b3f0f" stroke-width="1.2" stroke-linecap="round"/></svg>';
-  const HEART = (x, y) => `<path d="M${x} ${y + 4}c-3.2-2.2-5.4-4.2-5.4-6.6 0-1.7 1.3-3 2.9-3 1.2 0 2.1.7 2.5 1.6.4-.9 1.3-1.6 2.5-1.6 1.6 0 2.9 1.3 2.9 3 0 2.4-2.2 4.4-5.4 6.6z" fill="#ff10d0"/>`;
-  const HEARTS = `<svg class="vm-hearts" viewBox="0 0 124 100" aria-hidden="true">${HEART(40, 20)}${HEART(62, 10)}${HEART(84, 20)}</svg>`;
-  const feedScene = live => `<span class="vm-stage${live ? ' live' : ''}"><span class="pet" aria-hidden="true"></span>${BUG}${HEARTS}</span>`;
+  /* gąsienica (głowa w punkcie 0,0, patrzy w prawo) startuje na lewo od pająka, na wysokości jego nóg */
+  const BUG = '<g transform="translate(-60 160)"><g class="vm-bug"><g stroke="#6b3f0f" stroke-width="2.6"><circle cx="-55" cy="1.25" r="10" fill="#ffd23f"/><circle cx="-41.25" cy="-.6" r="10.75" fill="#ffd23f"/><circle cx="-27.5" cy="1.25" r="11.5" fill="#ffd23f"/><circle cx="-13.75" cy="-.6" r="12" fill="#ffd23f"/><circle cx="0" cy="0" r="13.1" fill="#ff9f1c"/></g><circle cx="5" cy="-3.1" r="2.6" fill="#2a1420"/><path d="M2.5-11.25 7.5-21.25M-3.75-11.25-6.25-21.25" stroke="#6b3f0f" stroke-width="2.6" stroke-linecap="round"/></g></g>';
+  const HEART = (x, y) => `<path d="M${x} ${y + 8}c-6.4-4.4-10.8-8.4-10.8-13.2 0-3.4 2.6-6 5.8-6 2.4 0 4.2 1.4 5 3.2.8-1.8 2.6-3.2 5-3.2 3.2 0 5.8 2.6 5.8 6 0 4.8-4.4 8.8-10.8 13.2z" fill="#ff10d0"/>`;
+  const FX = `<span class="vm-fx" aria-hidden="true"><svg viewBox="-150 -60 342 268">${BUG}<g class="vm-hearts">${HEART(62, 46)}${HEART(96, 30)}${HEART(130, 46)}</g></svg></span>`;
 
-  let head = null;
+  let pet = null;
   const qa = QA.mount({
-    fab: '<span class="pet pet-fab" aria-hidden="true"></span><span class="qa-badge" aria-hidden="true">?</span>',
-    headArt: '<span class="pet pet-head" aria-hidden="true"></span>',
+    fab: `<span class="pet pet-fab" aria-hidden="true"></span>${FX}<span class="qa-badge" aria-hidden="true">?</span>`,
     title: 'Venomous', subtitle: 'szybkie odpowiedzi',
     greeting: () => `${t('Siemanko! Tu Venomous ze sklepu Venomous Art. Wybierz pytanie albo napisz własne, odpowiem od razu.')}<br><small class="qa-hint">${t('Głodny? Kliknij „{feed}”, a w zamian zdradzę Ci ciekawostkę o pająkach.', {feed: t('🐛 Nakarm')})}</small>`,
     chipsTitle: 'Najczęstsze pytania', moreTitle: 'Może jeszcze:',
@@ -1420,13 +1438,12 @@
     note: 'Odpowiedzi z FAQ sklepu. Ceny i dostępność sprawdzisz w koszyku.',
     teaser: 'Pytanie? Odpowiem od razu.', fabLabel: 'Zapytaj Venomousa',
     feedLabel: '🐛 Nakarm',
-    feed: say => { const fact = nextFact(); say(live => `${feedScene(live)}${t('Mniam, dzięki! W zamian ciekawostka:')}<br><b>${t(fact)}</b>`, 'feed'); },
+    feed: say => { const fact = nextFact(); pet.eat(); say(() => `${t('Mniam, dzięki! W zamian ciekawostka:')}<br><b>${t(fact)}</b>`, 'feed', 1500); },
     entries: () => entries,
     chips: () => ['ship', 'guarantee', 'hours', 'tickets', 'promo', 'starter'],
-    react: mood => head && head.play(MOODS[mood] || 'idle'),
+    react: mood => pet && pet.play(MOODS[mood] || 'idle'),
   });
-  new Pet(qa.root.querySelector('.pet-fab'), true);
-  head = new Pet(qa.root.querySelector('.pet-head'));
+  pet = new Pet(qa.root.querySelector('.pet-fab'), qa.root.querySelector('.vm-fx'));
 })();
 </script>
 </body>
