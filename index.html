@@ -402,6 +402,66 @@
   @media (max-width:400px){
     .tools .search{display:none}
   }
+  /* ---------- Venomous w rogu: szybkie odpowiedzi (shared/qa.js) ---------- */
+  .pet{--s:.46;display:block;flex:none;width:calc(192px * var(--s));height:calc(208px * var(--s));background:url(assets/venomous-pet.webp) 0 0/calc(1536px * var(--s)) calc(2288px * var(--s)) no-repeat}
+  .pet-mini{--s:.24}
+  .qa-fab{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:80;padding:0;border:0;background:none;filter:drop-shadow(0 12px 18px rgba(0,0,0,.6));transition:transform .2s}
+  .qa-fab:hover{transform:translateY(-3px)}
+  .qa-fab:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:18px}
+  .qa-badge{position:absolute;top:2px;right:0;width:24px;height:24px;border-radius:50%;background:var(--pink);color:#fff;font:400 17px/24px var(--display);text-align:center;box-shadow:0 0 0 3px var(--bg)}
+  .qa.is-open .qa-badge{display:none}
+  .qa-fab-label{display:none}
+  .qa-teaser{position:fixed;right:calc(max(12px,env(safe-area-inset-right,0px)) + 92px);bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;align-items:flex-start;max-width:250px;background:var(--elev);border:1px solid var(--cyan);border-radius:14px 14px 4px 14px;box-shadow:0 16px 34px rgba(0,0,0,.55)}
+  .qa-teaser-t{border:0;background:none;color:var(--text);font:400 13.5px/1.45 var(--mono);text-align:left;padding:11px 2px 11px 14px}
+  .qa-teaser-x{border:0;background:none;color:var(--text-3);padding:9px;display:grid;place-items:center}
+  .qa-teaser-x svg,.qa-close svg{width:16px;height:16px}
+  .qa-panel{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(112px + env(safe-area-inset-bottom,0px));z-index:85;width:390px;max-width:calc(100vw - 24px);height:min(580px,calc(100vh - 150px));display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line-2);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.7);overflow:hidden}
+  .qa-head{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;background:linear-gradient(120deg,rgba(255,16,208,.24),rgba(0,212,255,.10) 70%);border-bottom:1px solid var(--line-2)}
+  .qa-who{display:flex;flex-direction:column;gap:3px;min-width:0;margin-right:auto}
+  .qa-title{font:400 25px/1 var(--display);letter-spacing:.05em}
+  .qa-sub{display:flex;align-items:center;gap:7px;font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-2)}
+  .qa-sub::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+  .qa-feed,.qa-close{height:36px;border:1px solid var(--line-2);border-radius:10px;background:rgba(5,10,15,.35);color:var(--text);font:500 12px var(--mono)}
+  .qa-feed{padding:0 10px;white-space:nowrap}
+  .qa-close{width:36px;display:grid;place-items:center}
+  .qa-feed:hover,.qa-close:hover{border-color:var(--cyan)}
+  .qa-log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+  .qa-msg{max-width:90%;padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.55}
+  .qa-msg p{margin:0}
+  .qa-msg.bot{align-self:flex-start;background:var(--elev);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .qa-msg.me{align-self:flex-end;background:var(--pink);color:#fff;border-bottom-right-radius:4px}
+  .qa-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .qa-chips-t{width:100%;font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-3)}
+  .qa-chip{border:1px solid rgba(0,212,255,.45);background:rgba(0,212,255,.06);color:var(--text);border-radius:999px;padding:7px 12px;font:400 12.5px/1.25 var(--mono);text-align:left}
+  .qa-chip:hover{border-color:var(--cyan);background:rgba(0,212,255,.14)}
+  .qa-chip-human{display:block;margin-top:8px;border-color:rgba(255,16,208,.5);background:rgba(255,16,208,.08)}
+  .qa-link{display:inline-block;margin-top:10px;color:var(--cyan);font:500 12.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;border-bottom:1.5px solid var(--pink);padding-bottom:2px}
+  .qa-typing{display:inline-flex;gap:4px;padding:4px 0}
+  .qa-typing i{width:6px;height:6px;border-radius:50%;background:var(--text-2);animation:qa-dot 1s infinite}
+  .qa-typing i:nth-child(2){animation-delay:.15s}
+  .qa-typing i:nth-child(3){animation-delay:.3s}
+  @keyframes qa-dot{0%,80%,100%{opacity:.25;transform:none}40%{opacity:1;transform:translateY(-3px)}}
+  .qa-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+  .qa-input{flex:1;min-width:0;height:44px;border:1px solid var(--line-2);border-radius:12px;background:var(--bg);color:var(--text);font:400 14px var(--mono);padding:0 12px}
+  .qa-input:focus{outline:none;border-color:var(--cyan)}
+  .qa-send{width:44px;height:44px;flex:none;border:0;border-radius:12px;background:var(--gold);color:var(--bg);display:grid;place-items:center}
+  .qa-send svg{width:18px;height:18px}
+  .qa-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px 12px;font:400 11px/1.45 var(--mono);color:var(--text-3)}
+  .qa-human{flex:none;border:1px solid var(--line-2);border-radius:999px;background:none;color:var(--text);padding:7px 11px;font:500 11.5px var(--mono)}
+  .qa-human:hover{border-color:var(--pink)}
+  .qa-mail{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px!important}
+  .qa-mail a{color:var(--cyan);user-select:all}
+  .qa-copy{border:1px solid var(--line-2);border-radius:8px;background:none;color:var(--text);padding:4px 9px;font:500 11.5px var(--mono)}
+  .qa-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  :root[lang="uk"] .qa-title{text-transform:uppercase}
+  @media (max-width:600px){
+    .pet{--s:.36}
+    .pet-mini{--s:.22}
+    .qa-panel{left:8px;right:8px;width:auto;max-width:none;bottom:calc(8px + env(safe-area-inset-bottom,0px));height:min(80vh,640px)}
+    .qa.is-open .qa-fab{display:none}
+    .qa-teaser{right:calc(max(12px,env(safe-area-inset-right,0px)) + 72px);bottom:calc(44px + env(safe-area-inset-bottom,0px));max-width:210px}
+    .qa-foot{flex-direction:column;align-items:stretch}
+  }
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -1025,6 +1085,267 @@
   document.getElementById('burger').addEventListener('click', () => mn.classList.add('open'));
   document.getElementById('mclose').addEventListener('click', () => mn.classList.remove('open'));
   mn.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mn.classList.remove('open')));
+</script>
+<script>
+/* Szybkie odpowiedzi w rogu strony. Działa bez serwera: baza pytań pochodzi z treści sklepu (FAQ, dostawa, dane gatunku),
+   więc odpowiada od razu i w języku strony (I18N.t). Gotowe pytania jednym kliknięciem, wpisane pytanie dopasowane do bazy,
+   a gdy nic nie pasuje — od razu kontakt z człowiekiem.
+   Strona woła QA.mount({...}) i podaje: entries() → [{id, q, a, keys, chip, link}], chips() → [id], wygląd przycisku (fab),
+   teksty (po polsku, tłumaczy je I18N) i opcjonalnie react(nastrój) dla animowanej maskotki. */
+(function(){
+  'use strict';
+  const t = (s, v) => window.I18N ? I18N.t(s, v) : s;
+  const strip = s => String(s).replace(/<[^>]+>/g, '');
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const fold = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l')
+    .replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  /* słowa, które nic nie mówią o temacie pytania (w językach strony) */
+  const STOP = new Set(('jak czy ile dla jest sie się nie tak też moge mogę mozna można jaki jaka jakie kiedy gdzie '
+    + 'the and for you can how what are does with your from have this that when where which '
+    + 'wie was ist und der die das mit für ich kann gibt wann wo welche euch ihr '
+    + 'jak jsou jaký jaká jaké kdy kde mohu muzu můžu '
+    + 'як чи для що коли можна який яка які ваш '
+    + 'que por con los las una para como cuando donde puedo '
+    + 'les des une est pour avec vous qui quand comment quel quelle peut '
+    + 'che per con una come sono dei del quando dove posso').split(' ').map(fold));
+  const words = s => fold(s).split(' ').filter(w => w.length >= 3 && !STOP.has(w));
+  /* to samo słowo w innej odmianie: wspólny początek (5 liter), krótsze słowo jako początek dłuższego */
+  const same = (a, b) => { const x = a.slice(0, 5), y = b.slice(0, 5); return x === y || (x.length < 5 && y.startsWith(x)) || (y.length < 5 && x.startsWith(y)); };
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const X = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const SEND = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+  function mount(cfg){
+    const root = document.createElement('div');
+    root.className = 'qa';
+    root.setAttribute('data-dyn', '');
+    root.innerHTML = `
+      <div class="qa-teaser" hidden><button type="button" class="qa-teaser-t"></button><button type="button" class="qa-teaser-x">${X}</button></div>
+      <div class="qa-panel" role="dialog" aria-modal="false" aria-labelledby="qa-title" hidden>
+        <div class="qa-head">${cfg.headArt || ''}<div class="qa-who"><b class="qa-title" id="qa-title"></b><span class="qa-sub"></span></div>${cfg.feed ? '<button type="button" class="qa-feed"></button>' : ''}<button type="button" class="qa-close">${X}</button></div>
+        <div class="qa-log" role="log" aria-live="polite"></div>
+        <form class="qa-form"><label class="qa-sr" for="qa-input"></label><input class="qa-input" id="qa-input" type="text" maxlength="200" autocomplete="off" enterkeyhint="send"><button type="submit" class="qa-send">${SEND}</button></form>
+        <div class="qa-foot"><span class="qa-note"></span><button type="button" class="qa-human"></button></div>
+      </div>
+      <button type="button" class="qa-fab" aria-haspopup="dialog" aria-expanded="false">${cfg.fab || ''}<span class="qa-fab-label"></span></button>`;
+    document.body.appendChild(root);
+    const $ = s => root.querySelector(s);
+    const panel = $('.qa-panel'), log = $('.qa-log'), fab = $('.qa-fab'), input = $('.qa-input'), teaser = $('.qa-teaser');
+    const react = mood => { if(cfg.react) cfg.react(mood); };
+    let msgs = [], asked = new Set(), pending = null;
+
+    const entries = () => cfg.entries().filter(Boolean);
+    const byId = id => entries().find(e => e.id === id);
+    const answer = e => typeof e.a === 'function' ? e.a() : t(e.a);
+    const chipIds = () => cfg.chips().filter(byId);
+
+    /* ---------- dopasowanie wpisanego pytania ---------- */
+    function match(text){
+      const q = words(text);
+      if(!q.length) return [];
+      return entries().map(e => {
+        const k = words(t(e.keys || '')), qq = words(t(e.q) + ' ' + t(e.chip || '')), a = words(strip(answer(e)));
+        let s = 0;
+        for(const w of q){
+          if(k.some(x => same(w, x))) s += 3;
+          else if(qq.some(x => same(w, x))) s += 2;
+          else if(a.some(x => same(w, x))) s += 1;
+        }
+        return {e, s};
+      }).filter(h => h.s > 0).sort((a, b) => b.s - a.s);
+    }
+
+    /* ---------- rozmowa ---------- */
+    const chips = (ids, title) => ids.length ? `<div class="qa-chips">${title ? `<span class="qa-chips-t">${t(title)}</span>` : ''}${ids.map(id => { const e = byId(id); return e ? `<button type="button" class="qa-chip" data-q="${id}">${esc(strip(t(e.chip || e.q)))}</button>` : ''; }).join('')}</div>` : '';
+    const linkHTML = l => !l ? '' : l.scroll
+      ? `<a class="qa-link" href="#" data-scroll="${l.scroll}">${t(l.label)} →</a>`
+      : `<a class="qa-link" href="${l.href}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener"' : ''}>${t(l.label)} →</a>`;
+    function bubble(m){
+      if(m.who === 'me') return `<div class="qa-msg me">${m.id ? esc(strip(t(byId(m.id) ? byId(m.id).q : m.id))) : esc(m.text)}</div>`;
+      if(m.kind === 'typing') return `<div class="qa-msg bot"><span class="qa-typing" aria-hidden="true"><i></i><i></i><i></i></span></div>`;
+      let body = '';
+      if(m.kind === 'greet') body = `<p>${typeof cfg.greeting === 'function' ? cfg.greeting() : t(cfg.greeting)}</p>${chips(chipIds(), cfg.chipsTitle)}`;
+      else if(m.kind === 'a'){ const e = byId(m.id); body = e ? `<p>${answer(e)}</p>${linkHTML(e.link)}${chips(m.related.filter(byId), cfg.moreTitle)}` : ''; }
+      else if(m.kind === 'none') body = `<p>${t(cfg.noMatch)}</p>${chips(chipIds().slice(0, 4))}<button type="button" class="qa-chip qa-chip-human">${t(cfg.humanLabel)}</button>`;
+      else if(m.kind === 'human') body = cfg.human();
+      else if(m.kind === 'text') body = `<p>${t(m.pl)}</p>`;
+      return body ? `<div class="qa-msg bot">${body}</div>` : '';
+    }
+    /* po każdej zmianie widać ostatnie pytanie i początek odpowiedzi (a przy powitaniu — górę rozmowy) */
+    function render(){
+      log.innerHTML = msgs.map(bubble).join('');
+      const mine = log.querySelectorAll('.qa-msg.me'), last = mine[mine.length - 1];
+      log.scrollTop = last ? log.scrollTop + last.getBoundingClientRect().top - log.getBoundingClientRect().top - 10 : 0;
+    }
+    function flush(){ if(!pending) return; clearTimeout(pending.timer); const p = pending; pending = null; msgs.pop(); msgs.push(p.make()); react(p.mood); }
+    function reply(make, mood){
+      flush();
+      msgs.push({who:'bot', kind:'typing'}); render(); react('typing');
+      pending = {make, mood, timer: setTimeout(() => { pending = null; msgs.pop(); msgs.push(make()); render(); react(mood); }, reduced() ? 120 : 560)};
+    }
+    const nextIds = id => chipIds().filter(x => x !== id && !asked.has(x)).slice(0, 3);
+    function ask(id){
+      if(!byId(id)) return;
+      flush();
+      msgs.push({who:'me', id});
+      reply(() => { asked.add(id); return {who:'bot', kind:'a', id, related: nextIds(id)}; }, 'found');
+    }
+    function question(text){
+      text = text.trim().slice(0, 200);
+      if(!text) return;
+      flush();
+      msgs.push({who:'me', text});
+      const hits = match(text);
+      if(hits.length && hits[0].s >= 2){
+        const id = hits[0].e.id;
+        const also = hits.slice(1, 3).filter(h => h.s >= Math.max(2, hits[0].s - 2)).map(h => h.e.id);
+        reply(() => { asked.add(id); return {who:'bot', kind:'a', id, related: also.length ? also : nextIds(id)}; }, 'found');
+      } else reply(() => ({who:'bot', kind:'none'}), 'none');
+    }
+    function human(){ flush(); msgs.push({who:'me', text: strip(t(cfg.humanLabel))}); reply(() => ({who:'bot', kind:'human'}), 'found'); }
+    function say(pl, mood){ flush(); reply(() => ({who:'bot', kind:'text', pl}), mood); }
+
+    /* ---------- okno ---------- */
+    function labels(){
+      $('.qa-title').textContent = t(cfg.title);
+      $('.qa-sub').textContent = t(cfg.subtitle);
+      $('.qa-note').textContent = t(cfg.note);
+      $('.qa-human').textContent = t(cfg.humanLabel);
+      input.placeholder = t(cfg.placeholder);
+      $('.qa-sr').textContent = t(cfg.inputLabel);
+      $('.qa-send').setAttribute('aria-label', t(cfg.sendLabel));
+      $('.qa-close').setAttribute('aria-label', t(cfg.closeLabel));
+      $('.qa-teaser-x').setAttribute('aria-label', t(cfg.closeLabel));
+      $('.qa-teaser-t').textContent = t(cfg.teaser);
+      fab.setAttribute('aria-label', t(cfg.fabLabel));
+      $('.qa-fab-label').textContent = cfg.fabText ? t(cfg.fabText) : '';
+      if(cfg.feed) $('.qa-feed').textContent = t(cfg.feedLabel);
+    }
+    const isOpen = () => !panel.hidden;
+    function open(){
+      if(isOpen()) return;
+      panel.hidden = false; root.classList.add('is-open'); fab.setAttribute('aria-expanded', 'true');
+      hideTeaser();
+      if(!msgs.length){ msgs.push({who:'bot', kind:'greet'}); react('hello'); }
+      render();
+      if(matchMedia('(pointer: fine)').matches) input.focus(); else $('.qa-close').focus();
+    }
+    function close(){ flush(); panel.hidden = true; root.classList.remove('is-open'); fab.setAttribute('aria-expanded', 'false'); fab.focus(); }
+    function reset(){ flush(); msgs = []; asked = new Set(); if(isOpen()){ msgs.push({who:'bot', kind:'greet'}); render(); } }
+
+    /* zapowiedź przy maskotce: raz na wizytę, po chwili, jeśli okno nie było otwierane */
+    const seen = () => { try { return sessionStorage.getItem('qa-teaser') === '1'; } catch(e){ return false; } };
+    const remember = () => { try { sessionStorage.setItem('qa-teaser', '1'); } catch(e){} };
+    function hideTeaser(){ teaser.hidden = true; remember(); }
+    if(cfg.teaser && !seen()) setTimeout(() => { if(!isOpen() && !seen()){ teaser.hidden = false; remember(); } }, cfg.teaserDelay || 6000);
+
+    root.addEventListener('click', e => {
+      const el = e.target.closest('button, a');
+      if(!el) return;
+      if(el === fab) return isOpen() ? close() : open();
+      if(el.classList.contains('qa-close')) return close();
+      if(el.classList.contains('qa-teaser-t')) return open();
+      if(el.classList.contains('qa-teaser-x')) return hideTeaser();
+      if(el.classList.contains('qa-chip-human') || el.classList.contains('qa-human')) return human();
+      if(el.classList.contains('qa-chip')) return ask(el.dataset.q);
+      if(el.classList.contains('qa-feed')){ if(cfg.feed) cfg.feed(say); return; }
+      if(el.classList.contains('qa-copy')){
+        const text = el.dataset.copy, done = () => { el.textContent = t(cfg.copiedLabel || 'Skopiowano'); };
+        const pick = () => { const r = document.createRange(); r.selectNodeContents(el.previousElementSibling || el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+        try { navigator.clipboard.writeText(text).then(done, pick); } catch(err){ pick(); }
+        return;
+      }
+      if(el.classList.contains('qa-link')){
+        if(el.dataset.scroll){ e.preventDefault(); const target = document.getElementById(el.dataset.scroll); if(target) target.scrollIntoView({behavior: reduced() ? 'auto' : 'smooth', block:'start'}); }
+        if(matchMedia('(max-width: 600px)').matches) close();
+      }
+    });
+    $('.qa-form').addEventListener('submit', e => { e.preventDefault(); question(input.value); input.value = ''; });
+    root.addEventListener('keydown', e => { if(e.key === 'Escape' && isOpen()) close(); });
+    if(window.I18N) I18N.on(() => { labels(); render(); });
+    labels();
+    return {open, close, ask, reset, say, root};
+  }
+  window.QA = {mount};
+})();
+</script>
+<script>
+  /* ---------- Venomous w rogu: szybkie odpowiedzi ----------
+     Maskotka sklepu (arkusz klatek z venomousart.pl) reaguje na rozmowę. Odpowiedzi pochodzą z FAQ i treści tej strony,
+     więc działają bez serwera i w każdym języku. W prawdziwym sklepie pytania spoza bazy mogą trafiać do ich czatu AI. */
+  (function(){
+    const {t} = I18N;
+    /* pytania z sekcji FAQ w polskim oryginale (skrypt działa, zanim strona się przetłumaczy) */
+    const faq = [...document.querySelectorAll('#faq details')].map(d => ({q: d.querySelector('summary').firstChild.nodeValue.trim(), a: d.querySelector('p').innerHTML.trim()}));
+    const warsaw = () => {
+      const p = new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Warsaw', weekday:'short', hour:'2-digit', minute:'2-digit', hour12:false}).formatToParts(new Date());
+      const g = k => p.find(x => x.type === k).value;
+      return {day: g('weekday'), min: +g('hour') * 60 + +g('minute')};
+    };
+    const openNow = () => { const m = warsaw().min; return m >= 600 && m < 1140 ? t('Teraz jest otwarte, działamy dziś do 19:00.') : m < 600 ? t('Teraz jest zamknięte, otwieramy dziś o 10:00.') : t('Teraz jest zamknięte, otwieramy jutro o 10:00.'); };
+    const shipDay = () => ['Mon', 'Tue', 'Wed'].includes(warsaw().day) ? t('Dziś jest dzień wysyłki zwierząt.') : t('Najbliższa wysyłka zwierząt: w poniedziałek.');
+
+    const entries = [
+      {id:'ship', q:faq[0].q, a:faq[0].a, chip:'Wysyłka zwierząt', keys:'wysyłka przesyłka kurier paczka transport przeżyje bezpiecznie zapakowanie pająk skorpion'},
+      {id:'days', q:faq[1].q, a:() => `${t(faq[1].a)} ${shipDay()}`, chip:'Dni wysyłki', keys:'kiedy dzień dni poniedziałek środa weekend pogoda mróz upał temperatura nadajecie'},
+      {id:'guarantee', q:faq[2].q, a:faq[2].a, chip:'Gwarancja żywego przyjazdu', keys:'gwarancja martwy padł nieżywy reklamacja zgłoszenie zdjęcia zwrot pieniędzy'},
+      {id:'tank', q:faq[3].q, a:faq[3].a, keys:'terrarium szkło razem jednej paczce gady wąż jaszczurka'},
+      {id:'delivery', q:faq[4].q, a:faq[4].a, chip:'Dostawa i darmowa wysyłka', keys:'dostawa darmowa koszt paczkomat inpost poczta kwota próg cena wysyłki'},
+      {id:'pay', q:faq[5].q, a:faq[5].a, keys:'płatność zapłacić blik karta przelew pobranie'},
+      {id:'pickup', q:faq[6].q, a:faq[6].a, keys:'odbiór osobisty odebrać sklep stacjonarny na miejscu'},
+      {id:'returns', q:faq[7].q, a:faq[7].a, keys:'zwrot zwrócić odstąpienie wymiana reklamacja dni'},
+      {id:'hours', q:'Jakie są godziny otwarcia i gdzie jesteście?', chip:'Godziny i dojazd', a:() => `${openNow()} ${t('Sklep i Żywa Galeria: ul. Świętego Mikołaja 63, poziom −1, 50-077 Wrocław, 5 minut pieszo od Rynku.')}`, link:{href:'#galeria', label:'Dojazd i bilety'}, keys:'godziny otwarte otwarcie czynne zamknięte adres dojazd gdzie mapa wrocław sklep'},
+      {id:'tickets', q:'Ile kosztują bilety na Żywą Galerię?', chip:'Bilety na wystawę', a:'Ulgowy 15 zł, normalny 25 zł, rodzinny 2+2 65 zł. Bilet kupujesz online, PDF przychodzi na maila i wchodzisz w dowolny dzień, bez rezerwacji terminu.', link:{href:'#galeria', label:'Kup bilety'}, keys:'bilet bilety wystawa galeria zwiedzanie cena ulgowy rodzinny wejście dzieci'},
+      {id:'promo', q:'Jakie są teraz promocje?', chip:'Promocje', a:'Black Weeks do 30.11: pająki −25%, gady −20%, książka Wojtka −30%, kalendarz 2027 −40%, a reszta sklepu od −15%.', link:{href:'#promocje', label:'Zobacz promocje'}, keys:'promocja promocje rabat zniżka black weeks taniej wyprzedaż'},
+      {id:'starter', q:'Od czego zacząć, jeśli to moje pierwsze zwierzę?', chip:'Pierwsze zwierzę', a:'Najprościej od StarterBoxa: zestaw startowy, zwierzę i wiedza, jak o nie dbać, w jednym koszyku. Pierwszy pająk od 29,75 zł, pierwszy wąż od 637,50 zł.', link:{href:'#pierwsze', label:'Złóż zestaw'}, keys:'pierwsze pierwszy początek początkujący zacząć starter starterbox zestaw łatwy'},
+      {id:'box', q:'Macie coś na prezent?', chip:'Prezent', a:'Box Premium: bluza, kubek i skarpety, a do tego kalendarz 2027 albo książka Wojtka. Im więcej w boxie, tym większy rabat, nawet −26%. Edycja limitowana, bez dodruku.', link:{href:'#box', label:'Złóż swój box'}, keys:'prezent box boxy święta bluza kubek skarpety upominek gadżety'},
+      {id:'bugs', q:'Gdzie zobaczę owady, modliszki i straszyki?', a:'W Robaczkowie, drugiej wystawie Wojtka w Sky Tower (Powstańców Śląskich 95, poziom +1).', keys:'owady modliszki straszyki robaczkowo sky tower druga wystawa'},
+      {id:'videos', q:'Gdzie obejrzę wasze filmy?', a:'Na YouTube i TikToku: w Venopedii pokazujemy zwierzęta od kuchni, zanim je kupisz.', link:{href:'#venopedia', label:'Venopedia'}, keys:'film filmy youtube tiktok venopedia kanał wideo obejrzeć'},
+    ];
+
+    /* maskotka: animacje z arkusza 8 × 11 klatek po 192 × 208 px */
+    const ROWS = {idle:[0, [280, 110, 110, 140, 140, 320], true], waving:[3, [140, 140, 140, 280]], jumping:[4, [140, 140, 140, 140, 280]], failed:[5, [140, 140, 140, 140, 140, 140, 140, 240]], running:[7, [120, 120, 120, 120, 120, 220], true]};
+    const HEART = [[4, 0, 120], [4, 1, 120], [4, 2, 120], [3, 1, 120], [3, 2, 120], [4, 3, 120], [4, 4, 160], [3, 0, 120], [3, 1, 120], [3, 2, 120], [0, 2, 180], [0, 0, 180]];
+    class Pet {
+      constructor(el){ this.el = el; this.timer = 0; this.play('idle'); }
+      frame(r, c){ const s = parseFloat(getComputedStyle(this.el).getPropertyValue('--s')) || .4; this.el.style.backgroundPosition = `${-c * 192 * s}px ${-r * 208 * s}px`; }
+      play(name){
+        clearTimeout(this.timer);
+        if(matchMedia('(prefers-reduced-motion: reduce)').matches){ this.frame(0, 0); return; }
+        const [row, durs, loop] = ROWS[name] || ROWS.idle;
+        const seq = name === 'heart' ? HEART : durs.map((d, c) => [row, c, d]);
+        let i = 0;
+        const step = () => {
+          const [r, c, d] = seq[i++];
+          if(this.el.offsetParent !== null) this.frame(r, c);
+          if(i < seq.length) this.timer = setTimeout(step, d);
+          else this.timer = setTimeout(() => (loop && name !== 'heart') ? (i = 0, step()) : this.play('idle'), d);
+        };
+        step();
+      }
+    }
+    const MOODS = {hello:'waving', typing:'running', found:'jumping', none:'failed', feed:'heart'};
+    let pets = [];
+    const qa = QA.mount({
+      fab: '<span class="pet" aria-hidden="true"></span><span class="qa-badge" aria-hidden="true">?</span>',
+      headArt: '<span class="pet pet-mini" aria-hidden="true"></span>',
+      title: 'Venomous', subtitle: 'szybkie odpowiedzi',
+      greeting: 'Siemanko! Tu Venomous ze sklepu Venomous Art. Wybierz pytanie albo napisz własne, odpowiem od razu.',
+      chipsTitle: 'Najczęstsze pytania', moreTitle: 'Może jeszcze:',
+      noMatch: 'Hmm, tego nie mam w swojej ściądze. Wybierz temat poniżej albo napisz do człowieka.',
+      humanLabel: 'Napisz do człowieka',
+      human: () => `<p>${t('Napisz do Wojtka i Bartka, odpisują w dni robocze.')}</p><p class="qa-mail"><a href="mailto:kontakt@venomousart.pl">kontakt@venomousart.pl</a><button type="button" class="qa-copy" data-copy="kontakt@venomousart.pl">${t('Kopiuj adres')}</button></p>`,
+      copiedLabel: 'Skopiowano',
+      placeholder: 'Napisz pytanie…', inputLabel: 'Twoje pytanie', sendLabel: 'Wyślij', closeLabel: 'Zamknij',
+      note: 'Odpowiedzi z FAQ sklepu. Ceny i dostępność sprawdzisz w koszyku.',
+      teaser: 'Pytanie? Odpowiem od razu.', fabLabel: 'Zapytaj Venomousa',
+      feedLabel: '🐛 Nakarm', feed: say => say('Mniam! Dzięki za świerszcza. Mogę odpowiadać dalej.', 'feed'),
+      entries: () => entries,
+      chips: () => ['ship', 'guarantee', 'hours', 'tickets', 'promo', 'starter'],
+      react: mood => pets.forEach(p => p.play(MOODS[mood] || 'idle')),
+    });
+    pets = [...qa.root.querySelectorAll('.pet')].map(el => new Pet(el));
+  })();
 </script>
 </body>
 </html>
