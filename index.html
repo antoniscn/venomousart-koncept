@@ -1448,14 +1448,19 @@
 </script>
 <script>
 /* Powiadomienie o wejściu na koncept (dla autora strony, przez ntfy.sh, temat poniżej).
-   Działa tylko w wersji www (GitHub Pages) i tylko dla linków oznaczonych ?z=… (np. ?z=mail, ?z=dm),
-   więc własne testy bez znacznika niczego nie wysyłają. Bez cookies i bez zapisu w przeglądarce odwiedzającego.
-   Jedno powiadomienie na stronę lub kartę gatunku w trakcie wizyty, plus otwarcie czatu i karmienie maskotki. */
+   Działa tylko w wersji www (GitHub Pages), także dla zwykłych linków bez znacznika (tak poszły pierwsze maile).
+   Znacznik ?z=… (np. ?z=mail, ?z=dm) tylko dopisuje, skąd przyszło wejście.
+   Własne urządzenia wycisza się raz linkiem z ?z=ja (zapamiętane w tej przeglądarce dla obu konceptów).
+   Boty i automaty są pomijane. Jedno powiadomienie na stronę lub kartę gatunku w trakcie wizyty, plus czat i karmienie. */
 (function(){
   if (!/\.github\.io$/.test(location.hostname)) return;
-  var tag = new URLSearchParams(location.search).get('z');
-  if (!tag || navigator.webdriver) return;
-  tag = tag.slice(0, 20);
+  var z = new URLSearchParams(location.search).get('z');
+  try {
+    if (z === 'ja') localStorage.setItem('koncept-ja', '1');
+    if (localStorage.getItem('koncept-ja') === '1') return;
+  } catch(e){}
+  if (navigator.webdriver || /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|embedly|whatsapp|telegram/i.test(navigator.userAgent)) return;
+  var tag = z ? z.slice(0, 20) : 'bez znacznika';
 
   var TOPIC = 'koncept-kdrkbYwD1G2kZUcZ';
   var site = /venomous/i.test(location.pathname) ? 'Venomous Art' : 'ArgiopeTerra';
@@ -1490,7 +1495,7 @@
     if (el.classList.contains('qa-feed')) return send('nakarmiony pająk', 'bug');
     /* przejście na inną podstronę konceptu zachowuje znacznik linku */
     var href = el.getAttribute('href');
-    if (!href || /^(https?:|mailto:|tel:|#)/.test(href)) return;
+    if (!z || !href || /^(https?:|mailto:|tel:|#)/.test(href)) return;
     var u = new URL(href, location.href);
     if (u.origin !== location.origin) return;
     u.searchParams.set('z', tag);
