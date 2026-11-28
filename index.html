@@ -1446,5 +1446,57 @@
   pet = new Pet(qa.root.querySelector('.pet-fab'), qa.root.querySelector('.vm-fx'));
 })();
 </script>
+<script>
+/* Powiadomienie o wejściu na koncept (dla autora strony, przez ntfy.sh, temat poniżej).
+   Działa tylko w wersji www (GitHub Pages) i tylko dla linków oznaczonych ?z=… (np. ?z=mail, ?z=dm),
+   więc własne testy bez znacznika niczego nie wysyłają. Bez cookies i bez zapisu w przeglądarce odwiedzającego.
+   Jedno powiadomienie na stronę lub kartę gatunku w trakcie wizyty, plus otwarcie czatu i karmienie maskotki. */
+(function(){
+  if (!/\.github\.io$/.test(location.hostname)) return;
+  var tag = new URLSearchParams(location.search).get('z');
+  if (!tag || navigator.webdriver) return;
+  tag = tag.slice(0, 20);
+
+  var TOPIC = 'koncept-kdrkbYwD1G2kZUcZ';
+  var site = /venomous/i.test(location.pathname) ? 'Venomous Art' : 'ArgiopeTerra';
+  var isProduct = /produkt\.html$/.test(location.pathname);
+  var ua = navigator.userAgent;
+  var os = /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Mac/.test(ua) ? 'Mac' : /Win/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'inny system';
+  var device = /iPhone|iPod|Android.*Mobile/.test(ua) ? 'telefon' : /iPad|Android/.test(ua) ? 'tablet' : 'komputer';
+  var from = '';
+  try { if (document.referrer) from = ' · wejście z ' + new URL(document.referrer).hostname; } catch(e){}
+  var info = device + ' (' + os + ') · język przeglądarki ' + (navigator.language || '?') + ' · link: ' + tag + from;
+
+  var sent = {};
+  function send(title, emoji){
+    if (sent[title]) return;
+    sent[title] = 1;
+    var url = 'https://ntfy.sh/' + TOPIC + '?title=' + encodeURIComponent(site + ': ' + title) + '&tags=' + emoji;
+    try {
+      if (!(navigator.sendBeacon && navigator.sendBeacon(url, info))) fetch(url, {method: 'POST', body: info, keepalive: true, mode: 'no-cors'});
+    } catch(e){}
+  }
+  function page(){
+    if (isProduct) send('otwarta karta ' + document.title.replace(/\s*·.*$/, ''), 'spider');
+    else send('otwarta strona główna', 'eyes');
+  }
+  setTimeout(page, 1500);
+  if (isProduct) window.addEventListener('hashchange', function(){ setTimeout(page, 900); });
+
+  document.addEventListener('click', function(e){
+    var el = e.target.closest && e.target.closest('a[href], .qa-fab, .qa-feed');
+    if (!el) return;
+    if (el.classList.contains('qa-fab')) return send('otwarty czat', 'speech_balloon');
+    if (el.classList.contains('qa-feed')) return send('nakarmiony pająk', 'bug');
+    /* przejście na inną podstronę konceptu zachowuje znacznik linku */
+    var href = el.getAttribute('href');
+    if (!href || /^(https?:|mailto:|tel:|#)/.test(href)) return;
+    var u = new URL(href, location.href);
+    if (u.origin !== location.origin) return;
+    u.searchParams.set('z', tag);
+    el.setAttribute('href', u.pathname + u.search + u.hash);
+  }, true);
+})();
+</script>
 </body>
 </html>
