@@ -1173,7 +1173,7 @@
     const linkHTML = l => !l ? '' : l.scroll
       ? `<a class="qa-link" href="#" data-scroll="${l.scroll}">${t(l.label)} →</a>`
       : `<a class="qa-link" href="${l.href}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener"' : ''}>${t(l.label)} →</a>`;
-    function bubble(m){
+    function bubble(m, last){
       if(m.who === 'me') return `<div class="qa-msg me">${esc(m.id ? strip(t(byId(m.id) ? byId(m.id).q : m.id)) : m.pl ? strip(t(m.pl)) : m.text)}</div>`;
       if(m.kind === 'typing') return `<div class="qa-msg bot"><span class="qa-typing" aria-hidden="true"><i></i><i></i><i></i></span></div>`;
       let body = '';
@@ -1181,12 +1181,12 @@
       else if(m.kind === 'a'){ const e = byId(m.id); body = e ? `<p>${answer(e)}</p>${linkHTML(e.link)}${chips(m.related.filter(byId), cfg.moreTitle)}` : ''; }
       else if(m.kind === 'none') body = `<p>${t(cfg.noMatch)}</p>${chips(chipIds().slice(0, 4))}<button type="button" class="qa-chip qa-chip-human">${t(cfg.humanLabel)}</button>`;
       else if(m.kind === 'human') body = cfg.human();
-      else if(m.kind === 'text') body = `<p>${typeof m.pl === 'function' ? m.pl() : t(m.pl)}</p>`;
+      else if(m.kind === 'text') body = `<p>${typeof m.pl === 'function' ? m.pl(last) : t(m.pl)}</p>`;
       return body ? `<div class="qa-msg bot">${body}</div>` : '';
     }
     /* po każdej zmianie widać ostatnie pytanie i początek odpowiedzi (a przy powitaniu — górę rozmowy) */
     function render(){
-      log.innerHTML = msgs.map(bubble).join('');
+      log.innerHTML = msgs.map((m, i) => bubble(m, i === msgs.length - 1)).join('');
       const mine = log.querySelectorAll('.qa-msg.me'), last = mine[mine.length - 1];
       log.scrollTop = last ? log.scrollTop + last.getBoundingClientRect().top - log.getBoundingClientRect().top - 10 : 0;
     }
@@ -1283,92 +1283,130 @@
 })();
 </script>
 <script>
-  /* ---------- Venomous w rogu: szybkie odpowiedzi ----------
-     Maskotka sklepu (arkusz klatek z venomousart.pl) reaguje na rozmowę. Odpowiedzi pochodzą z FAQ i treści tej strony,
-     więc działają bez serwera i w każdym języku. W prawdziwym sklepie pytania spoza bazy mogą trafiać do ich czatu AI. */
-  (function(){
-    const {t} = I18N;
-    /* pytania z sekcji FAQ w polskim oryginale (skrypt działa, zanim strona się przetłumaczy) */
-    const faq = [...document.querySelectorAll('#faq details')].map(d => ({q: d.querySelector('summary').firstChild.nodeValue.trim(), a: d.querySelector('p').innerHTML.trim()}));
-    const warsaw = () => {
-      const p = new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Warsaw', weekday:'short', hour:'2-digit', minute:'2-digit', hour12:false}).formatToParts(new Date());
-      const g = k => p.find(x => x.type === k).value;
-      return {day: g('weekday'), min: +g('hour') * 60 + +g('minute')};
-    };
-    const openNow = () => { const m = warsaw().min; return m >= 600 && m < 1140 ? t('Teraz jest otwarte, działamy dziś do 19:00.') : m < 600 ? t('Teraz jest zamknięte, otwieramy dziś o 10:00.') : t('Teraz jest zamknięte, otwieramy jutro o 10:00.'); };
-    const shipDay = () => ['Mon', 'Tue', 'Wed'].includes(warsaw().day) ? t('Dziś jest dzień wysyłki zwierząt.') : t('Najbliższa wysyłka zwierząt: w poniedziałek.');
+/* Venomous w rogu: szybkie odpowiedzi z oryginalną maskotką sklepu (arkusz klatek z venomousart.pl, 1:1).
+   Animacja używa tylko klatek, w których postać stoi w miejscu: spoczynek z mrugnięciem, rozglądanie się, smutek.
+   Klatki z machaniem i skokiem (przesuwają postać w kadrze) oraz z laptopem są pominięte.
+   „Nakarm”: w rozmowie większy Venomous zjada gąsienicę, mruży oczy, lecą serduszka i dostajesz losową ciekawostkę.
+   Odpowiedzi pochodzą z FAQ i treści tej strony, więc działają bez serwera i w każdym języku. Wymaga shared/i18n.js i shared/qa.js. */
+(function(){
+  const {t} = I18N;
+  const css = `
+  .vm-stage{position:relative;display:block;width:150px;height:121px;margin:4px 0 10px}
+  .vm-stage .pet{--s:.68;position:absolute;left:50%;bottom:0;margin-left:calc(-96px * var(--s));transform-origin:50% 84%}
+  .vm-stage svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+  .vm-bug{opacity:0}
+  .vm-hearts path{opacity:0}
+  .vm-stage.live .pet{animation:vm-chomp 1.9s ease-in-out forwards,vm-face 1.9s steps(1) forwards}
+  @keyframes vm-chomp{0%,46%{transform:none}52%{transform:scale(1.04,.93)}58%{transform:none}64%{transform:scale(1.04,.93)}70%,100%{transform:none}}
+  @keyframes vm-face{0%,68%{background-position:0 0}70%,100%{background-position:calc(-3 * 192px * var(--s)) 0}}
+  .vm-stage.live .vm-bug{animation:vm-crawl 1.9s ease-in-out forwards}
+  @keyframes vm-crawl{0%{opacity:0;transform:translateX(34px)}10%{opacity:1;transform:translateX(30px)}48%{opacity:1;transform:translateX(0)}58%{opacity:0;transform:translateX(-5px) scale(.35)}100%{opacity:0;transform:translateX(-5px) scale(.35)}}
+  .vm-stage.live .vm-hearts path{animation:vm-heart 1.9s ease-out forwards}
+  .vm-stage.live .vm-hearts path:nth-child(2){animation-delay:.15s}
+  .vm-stage.live .vm-hearts path:nth-child(3){animation-delay:.3s}
+  @keyframes vm-heart{0%,62%{opacity:0;transform:translateY(6px) scale(.6)}72%{opacity:1}100%{opacity:0;transform:translateY(-22px) scale(1)}}
+  .vm-bug,.vm-hearts path{transform-box:fill-box;transform-origin:center}
+  @media (prefers-reduced-motion:reduce){.vm-stage .pet,.vm-bug,.vm-hearts path{animation:none!important}}`;
+  const style = document.createElement('style');
+  style.textContent = css;
+  document.head.appendChild(style);
 
-    const entries = [
-      {id:'ship', q:faq[0].q, a:faq[0].a, chip:'Wysyłka zwierząt', keys:'wysyłka przesyłka kurier paczka transport przeżyje bezpiecznie zapakowanie pająk skorpion'},
-      {id:'days', q:faq[1].q, a:() => `${t(faq[1].a)} ${shipDay()}`, chip:'Dni wysyłki', keys:'kiedy dzień dni poniedziałek środa weekend pogoda mróz upał temperatura nadajecie'},
-      {id:'guarantee', q:faq[2].q, a:faq[2].a, chip:'Gwarancja żywego przyjazdu', keys:'gwarancja martwy padł nieżywy reklamacja zgłoszenie zdjęcia zwrot pieniędzy'},
-      {id:'tank', q:faq[3].q, a:faq[3].a, keys:'terrarium szkło razem jednej paczce gady wąż jaszczurka'},
-      {id:'delivery', q:faq[4].q, a:faq[4].a, chip:'Dostawa i darmowa wysyłka', keys:'dostawa darmowa koszt paczkomat inpost poczta kwota próg cena wysyłki'},
-      {id:'pay', q:faq[5].q, a:faq[5].a, keys:'płatność zapłacić blik karta przelew pobranie'},
-      {id:'pickup', q:faq[6].q, a:faq[6].a, keys:'odbiór osobisty odebrać sklep stacjonarny na miejscu'},
-      {id:'returns', q:faq[7].q, a:faq[7].a, keys:'zwrot zwrócić odstąpienie wymiana reklamacja dni'},
-      {id:'hours', q:'Jakie są godziny otwarcia i gdzie jesteście?', chip:'Godziny i dojazd', a:() => `${openNow()} ${t('Sklep i Żywa Galeria: ul. Świętego Mikołaja 63, poziom −1, 50-077 Wrocław, 5 minut pieszo od Rynku.')}`, link:{href:'#galeria', label:'Dojazd i bilety'}, keys:'godziny otwarte otwarcie czynne zamknięte adres dojazd gdzie mapa wrocław sklep'},
-      {id:'tickets', q:'Ile kosztują bilety na Żywą Galerię?', chip:'Bilety na wystawę', a:'Ulgowy 15 zł, normalny 25 zł, rodzinny 2+2 65 zł. Bilet kupujesz online, PDF przychodzi na maila i wchodzisz w dowolny dzień, bez rezerwacji terminu.', link:{href:'#galeria', label:'Kup bilety'}, keys:'bilet bilety wystawa galeria zwiedzanie cena ulgowy rodzinny wejście dzieci'},
-      {id:'promo', q:'Jakie są teraz promocje?', chip:'Promocje', a:'Black Weeks do 30.11: pająki −25%, gady −20%, książka Wojtka −30%, kalendarz 2027 −40%, a reszta sklepu od −15%.', link:{href:'#promocje', label:'Zobacz promocje'}, keys:'promocja promocje rabat zniżka black weeks taniej wyprzedaż'},
-      {id:'starter', q:'Od czego zacząć, jeśli to moje pierwsze zwierzę?', chip:'Pierwsze zwierzę', a:'Najprościej od StarterBoxa: zestaw startowy, zwierzę i wiedza, jak o nie dbać, w jednym koszyku. Pierwszy pająk od 29,75 zł, pierwszy wąż od 637,50 zł.', link:{href:'#pierwsze', label:'Złóż zestaw'}, keys:'pierwsze pierwszy początek początkujący zacząć starter starterbox zestaw łatwy'},
-      {id:'box', q:'Macie coś na prezent?', chip:'Prezent', a:'Box Premium: bluza, kubek i skarpety, a do tego kalendarz 2027 albo książka Wojtka. Im więcej w boxie, tym większy rabat, nawet −26%. Edycja limitowana, bez dodruku.', link:{href:'#box', label:'Złóż swój box'}, keys:'prezent box boxy święta bluza kubek skarpety upominek gadżety'},
-      {id:'bugs', q:'Gdzie zobaczę owady, modliszki i straszyki?', a:'W Robaczkowie, drugiej wystawie Wojtka w Sky Tower (Powstańców Śląskich 95, poziom +1).', keys:'owady modliszki straszyki robaczkowo sky tower druga wystawa'},
-      {id:'videos', q:'Gdzie obejrzę wasze filmy?', a:'Na YouTube i TikToku: w Venopedii pokazujemy zwierzęta od kuchni, zanim je kupisz.', link:{href:'#venopedia', label:'Venopedia'}, keys:'film filmy youtube tiktok venopedia kanał wideo obejrzeć'},
-    ];
+  /* ---------- treść: FAQ strony (polski oryginał, zanim strona się przetłumaczy) i informacje sklepu ---------- */
+  const faq = [...document.querySelectorAll('#faq details')].map(d => ({q: d.querySelector('summary').firstChild.nodeValue.trim(), a: d.querySelector('p').innerHTML.trim()}));
+  const warsaw = () => {
+    const p = new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Warsaw', weekday:'short', hour:'2-digit', minute:'2-digit', hour12:false}).formatToParts(new Date());
+    const g = k => p.find(x => x.type === k).value;
+    return {day: g('weekday'), min: +g('hour') * 60 + +g('minute')};
+  };
+  const openNow = () => { const m = warsaw().min; return m >= 600 && m < 1140 ? t('Teraz jest otwarte, działamy dziś do 19:00.') : m < 600 ? t('Teraz jest zamknięte, otwieramy dziś o 10:00.') : t('Teraz jest zamknięte, otwieramy jutro o 10:00.'); };
+  const shipDay = () => ['Mon', 'Tue', 'Wed'].includes(warsaw().day) ? t('Dziś jest dzień wysyłki zwierząt.') : t('Najbliższa wysyłka zwierząt: w poniedziałek.');
+  const entries = [
+    {id:'ship', q:faq[0].q, a:faq[0].a, chip:'Wysyłka zwierząt', keys:'wysyłka przesyłka kurier paczka transport przeżyje bezpiecznie zapakowanie pająk skorpion'},
+    {id:'days', q:faq[1].q, a:() => `${t(faq[1].a)} ${shipDay()}`, chip:'Dni wysyłki', keys:'kiedy dzień dni poniedziałek środa weekend pogoda mróz upał temperatura nadajecie'},
+    {id:'guarantee', q:faq[2].q, a:faq[2].a, chip:'Gwarancja żywego przyjazdu', keys:'gwarancja martwy padł nieżywy reklamacja zgłoszenie zdjęcia zwrot pieniędzy'},
+    {id:'tank', q:faq[3].q, a:faq[3].a, keys:'terrarium szkło razem jednej paczce gady wąż jaszczurka'},
+    {id:'delivery', q:faq[4].q, a:faq[4].a, chip:'Dostawa i darmowa wysyłka', keys:'dostawa darmowa koszt paczkomat inpost poczta kwota próg cena wysyłki'},
+    {id:'pay', q:faq[5].q, a:faq[5].a, keys:'płatność zapłacić blik karta przelew pobranie'},
+    {id:'pickup', q:faq[6].q, a:faq[6].a, keys:'odbiór osobisty odebrać sklep stacjonarny na miejscu'},
+    {id:'returns', q:faq[7].q, a:faq[7].a, keys:'zwrot zwrócić odstąpienie wymiana reklamacja dni'},
+    {id:'hours', q:'Jakie są godziny otwarcia i gdzie jesteście?', chip:'Godziny i dojazd', a:() => `${openNow()} ${t('Sklep i Żywa Galeria: ul. Świętego Mikołaja 63, poziom −1, 50-077 Wrocław, 5 minut pieszo od Rynku.')}`, link:{href:'#galeria', label:'Dojazd i bilety'}, keys:'godziny otwarte otwarcie czynne zamknięte adres dojazd gdzie mapa wrocław sklep'},
+    {id:'tickets', q:'Ile kosztują bilety na Żywą Galerię?', chip:'Bilety na wystawę', a:'Ulgowy 15 zł, normalny 25 zł, rodzinny 2+2 65 zł. Bilet kupujesz online, PDF przychodzi na maila i wchodzisz w dowolny dzień, bez rezerwacji terminu.', link:{href:'#galeria', label:'Kup bilety'}, keys:'bilet bilety wystawa galeria zwiedzanie cena ulgowy rodzinny wejście dzieci'},
+    {id:'promo', q:'Jakie są teraz promocje?', chip:'Promocje', a:'Black Weeks do 30.11: pająki −25%, gady −20%, książka Wojtka −30%, kalendarz 2027 −40%, a reszta sklepu od −15%.', link:{href:'#promocje', label:'Zobacz promocje'}, keys:'promocja promocje rabat zniżka black weeks taniej wyprzedaż'},
+    {id:'starter', q:'Od czego zacząć, jeśli to moje pierwsze zwierzę?', chip:'Pierwsze zwierzę', a:'Najprościej od StarterBoxa: zestaw startowy, zwierzę i wiedza, jak o nie dbać, w jednym koszyku. Pierwszy pająk od 29,75 zł, pierwszy wąż od 637,50 zł.', link:{href:'#pierwsze', label:'Złóż zestaw'}, keys:'pierwsze pierwszy początek początkujący zacząć starter starterbox zestaw łatwy'},
+    {id:'box', q:'Macie coś na prezent?', chip:'Prezent', a:'Box Premium: bluza, kubek i skarpety, a do tego kalendarz 2027 albo książka Wojtka. Im więcej w boxie, tym większy rabat, nawet −26%. Edycja limitowana, bez dodruku.', link:{href:'#box', label:'Złóż swój box'}, keys:'prezent box boxy święta bluza kubek skarpety upominek gadżety'},
+    {id:'bugs', q:'Gdzie zobaczę owady, modliszki i straszyki?', a:'W Robaczkowie, drugiej wystawie Wojtka w Sky Tower (Powstańców Śląskich 95, poziom +1).', keys:'owady modliszki straszyki robaczkowo sky tower druga wystawa'},
+    {id:'videos', q:'Gdzie obejrzę wasze filmy?', a:'Na YouTube i TikToku: w Venopedii pokazujemy zwierzęta od kuchni, zanim je kupisz.', link:{href:'#venopedia', label:'Venopedia'}, keys:'film filmy youtube tiktok venopedia kanał wideo obejrzeć'},
+  ];
 
-    /* maskotka: animacje z arkusza 8 × 11 klatek po 192 × 208 px */
-    const ROWS = {idle:[0, [280, 110, 110, 140, 140, 320], true], waving:[3, [140, 140, 140, 280]], jumping:[4, [140, 140, 140, 140, 280]], failed:[5, [140, 140, 140, 140, 140, 140, 140, 240]], running:[7, [120, 120, 120, 120, 120, 220], true]};
-    const HEART = [[4, 0, 120], [4, 1, 120], [4, 2, 120], [3, 1, 120], [3, 2, 120], [4, 3, 120], [4, 4, 160], [3, 0, 120], [3, 1, 120], [3, 2, 120], [0, 2, 180], [0, 0, 180]];
-    class Pet {
-      constructor(el, calm){ this.el = el; this.calm = calm; this.timer = 0; this.play('idle'); }
-      frame(r, c){ const s = parseFloat(getComputedStyle(this.el).getPropertyValue('--s')) || .4; this.el.style.backgroundPosition = `${-c * 192 * s}px ${-r * 208 * s}px`; }
-      play(name){
-        clearTimeout(this.timer);
-        if(matchMedia('(prefers-reduced-motion: reduce)').matches){ this.frame(0, 0); return; }
-        if(this.calm) name = 'idle';
-        const [row, durs, loop] = ROWS[name] || ROWS.idle;
-        const seq = name === 'heart' ? HEART : durs.map((d, c) => [row, c, this.calm ? d * 1.5 : d]);
-        let i = 0;
-        const step = () => {
-          const [r, c, d] = seq[i++];
-          if(this.el.offsetParent !== null) this.frame(r, c);
-          if(i < seq.length) this.timer = setTimeout(step, d);
-          else this.timer = setTimeout(() => (loop && name !== 'heart') ? (i = 0, step()) : this.play('idle'), d);
-        };
-        step();
-      }
+  /* ---------- maskotka: klatki z arkusza 8 × 11 po 192 × 208 px, tylko te, w których stoi w miejscu ---------- */
+  const SEQ = {
+    idle: {f:[[0, 0, 280], [0, 1, 110], [0, 2, 110], [0, 3, 140], [0, 4, 140], [0, 5, 320]], loop:true},
+    look: {f:[...Array(16).keys()].map(i => [i < 8 ? 9 : 10, i % 8, i === 15 ? 360 : 160]), loop:true},
+    peek: {f:[[9, 0, 160], [9, 1, 160], [9, 2, 260], [9, 1, 160], [9, 0, 220]]},
+    sad:  {f:[[5, 0, 140], [5, 1, 140], [5, 2, 140], [5, 3, 140], [5, 4, 140], [5, 5, 140], [5, 6, 140], [5, 7, 260]]},
+  };
+  class Pet {
+    constructor(el, calm){ this.el = el; this.calm = calm; this.timer = 0; this.play('idle'); }
+    frame(r, c){ const s = parseFloat(getComputedStyle(this.el).getPropertyValue('--s')) || .3; this.el.style.backgroundPosition = `${-c * 192 * s}px ${-r * 208 * s}px`; }
+    play(name){
+      clearTimeout(this.timer);
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches){ this.frame(0, 0); return; }
+      const {f, loop} = SEQ[this.calm ? 'idle' : name] || SEQ.idle;
+      let i = 0;
+      const step = () => {
+        const [r, c, d] = f[i++];
+        this.frame(r, c);
+        const wait = this.calm ? d * 1.5 : d;
+        if(i < f.length) this.timer = setTimeout(step, wait);
+        else this.timer = setTimeout(() => loop ? (i = 0, step()) : this.play('idle'), wait);
+      };
+      step();
     }
-    const MOODS = {hello:'waving', typing:'running', found:'jumping', none:'failed', feed:'heart'};
-    /* „Nakarm”: pająk w nagłówku tańczy, a w zamian podaje ciekawostkę (kolejną przy każdym karmieniu) */
-    const FACTS = [
-      'Pająki nie gryzą jedzenia: wstrzykują do ofiary soki trawienne i wypijają ją jak koktajl.',
-      'Przy wylince ptasznik zrzuca całą skórę, łącznie z wyściółką płuc i żołądka.',
-      'Pająk może odbudować utraconą nogę: odrasta stopniowo przy kolejnych wylinkach.',
-      'Samice wielu ptaszników żyją ponad 20 lat, a samce zwykle tylko kilka.',
-      'Ptaszniki widzą słabo: świat poznają głównie przez czułe włoski na nogach.',
-    ];
-    let fed = 0;
-    const qa = QA.mount({
-      fab: '<span class="pet pet-fab" aria-hidden="true"></span><svg class="qa-x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="qa-badge" aria-hidden="true">?</span>',
-      headArt: '<span class="pet pet-head" aria-hidden="true"></span>',
-      title: 'Venomous', subtitle: 'szybkie odpowiedzi',
-      greeting: () => `${t('Siemanko! Tu Venomous ze sklepu Venomous Art. Wybierz pytanie albo napisz własne, odpowiem od razu.')}<br><small class="qa-hint">${t('Głodny? Kliknij „{feed}”, a w zamian zdradzę Ci ciekawostkę o pająkach.', {feed: t('🐛 Nakarm')})}</small>`,
-      chipsTitle: 'Najczęstsze pytania', moreTitle: 'Może jeszcze:',
-      noMatch: 'Hmm, tego nie mam w swojej ściądze. Wybierz temat poniżej albo napisz do człowieka.',
-      humanLabel: 'Napisz do człowieka',
-      human: () => `<p>${t('Napisz do Wojtka i Bartka, odpisują w dni robocze.')}</p><p class="qa-mail"><a href="mailto:kontakt@venomousart.pl">kontakt@venomousart.pl</a><button type="button" class="qa-copy" data-copy="kontakt@venomousart.pl">${t('Kopiuj adres')}</button></p>`,
-      copiedLabel: 'Skopiowano',
-      placeholder: 'Napisz pytanie…', inputLabel: 'Twoje pytanie', sendLabel: 'Wyślij', closeLabel: 'Zamknij',
-      note: 'Odpowiedzi z FAQ sklepu. Ceny i dostępność sprawdzisz w koszyku.',
-      teaser: 'Pytanie? Odpowiem od razu.', fabLabel: 'Zapytaj Venomousa',
-      feedLabel: '🐛 Nakarm', feed: say => { const fact = FACTS[fed++ % FACTS.length]; say(() => `${t('Mniam, dzięki! W zamian ciekawostka:')}<br><b>${t(fact)}</b>`, 'feed'); },
-      entries: () => entries,
-      chips: () => ['ship', 'guarantee', 'hours', 'tickets', 'promo', 'starter'],
-      react: mood => head && head.play(MOODS[mood] || 'idle'),
-    });
-    new Pet(qa.root.querySelector('.pet-fab'), true);
-    const head = new Pet(qa.root.querySelector('.pet-head'));
-  })();
+  }
+  const MOODS = {hello:'peek', typing:'look', found:'idle', none:'sad', feed:'idle'};
+
+  /* ---------- „Nakarm”: losowa ciekawostka, bez powtórki pod rząd ---------- */
+  const FACTS = [
+    'Pająki nie gryzą jedzenia: wstrzykują do ofiary soki trawienne i wypijają ją jak koktajl.',
+    'Przy wylince ptasznik zrzuca całą skórę, łącznie z wyściółką płuc i żołądka.',
+    'Pająk może odbudować utraconą nogę: odrasta stopniowo przy kolejnych wylinkach.',
+    'Samice wielu ptaszników żyją ponad 20 lat, a samce zwykle tylko kilka.',
+    'Ptaszniki widzą słabo: świat poznają głównie przez czułe włoski na nogach.',
+  ];
+  let order = [], lastFact = -1;
+  const nextFact = () => {
+    if(!order.length){ order = FACTS.map((_, i) => i).sort(() => Math.random() - .5); if(order[0] === lastFact) order.push(order.shift()); }
+    lastFact = order.shift();
+    return FACTS[lastFact];
+  };
+  const BUG = '<svg class="vm-bug" viewBox="0 0 124 100" aria-hidden="true"><g stroke="#6b3f0f" stroke-width="1.3"><circle cx="86" cy="63" r="4.3" fill="#ffd23f"/><circle cx="79.5" cy="63.6" r="4.6" fill="#ffd23f"/><circle cx="73" cy="63" r="4.9" fill="#ffd23f"/><circle cx="66" cy="61.6" r="5.4" fill="#ff9f1c"/></g><circle cx="64.2" cy="60.4" r="1.1" fill="#2a1420"/><path d="M66 56.4 64.6 53.2M68.6 56.8l.6-3.4" stroke="#6b3f0f" stroke-width="1.2" stroke-linecap="round"/></svg>';
+  const HEART = (x, y) => `<path d="M${x} ${y + 4}c-3.2-2.2-5.4-4.2-5.4-6.6 0-1.7 1.3-3 2.9-3 1.2 0 2.1.7 2.5 1.6.4-.9 1.3-1.6 2.5-1.6 1.6 0 2.9 1.3 2.9 3 0 2.4-2.2 4.4-5.4 6.6z" fill="#ff10d0"/>`;
+  const HEARTS = `<svg class="vm-hearts" viewBox="0 0 124 100" aria-hidden="true">${HEART(40, 20)}${HEART(62, 10)}${HEART(84, 20)}</svg>`;
+  const feedScene = live => `<span class="vm-stage${live ? ' live' : ''}"><span class="pet" aria-hidden="true"></span>${BUG}${HEARTS}</span>`;
+
+  let head = null;
+  const qa = QA.mount({
+    fab: '<span class="pet pet-fab" aria-hidden="true"></span><svg class="qa-x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="qa-badge" aria-hidden="true">?</span>',
+    headArt: '<span class="pet pet-head" aria-hidden="true"></span>',
+    title: 'Venomous', subtitle: 'szybkie odpowiedzi',
+    greeting: () => `${t('Siemanko! Tu Venomous ze sklepu Venomous Art. Wybierz pytanie albo napisz własne, odpowiem od razu.')}<br><small class="qa-hint">${t('Głodny? Kliknij „{feed}”, a w zamian zdradzę Ci ciekawostkę o pająkach.', {feed: t('🐛 Nakarm')})}</small>`,
+    chipsTitle: 'Najczęstsze pytania', moreTitle: 'Może jeszcze:',
+    noMatch: 'Hmm, tego nie mam w swojej ściądze. Wybierz temat poniżej albo napisz do człowieka.',
+    humanLabel: 'Napisz do człowieka',
+    human: () => `<p>${t('Napisz do Wojtka i Bartka, odpisują w dni robocze.')}</p><p class="qa-mail"><a href="mailto:kontakt@venomousart.pl">kontakt@venomousart.pl</a><button type="button" class="qa-copy" data-copy="kontakt@venomousart.pl">${t('Kopiuj adres')}</button></p>`,
+    copiedLabel: 'Skopiowano',
+    placeholder: 'Napisz pytanie…', inputLabel: 'Twoje pytanie', sendLabel: 'Wyślij', closeLabel: 'Zamknij',
+    note: 'Odpowiedzi z FAQ sklepu. Ceny i dostępność sprawdzisz w koszyku.',
+    teaser: 'Pytanie? Odpowiem od razu.', fabLabel: 'Zapytaj Venomousa',
+    feedLabel: '🐛 Nakarm',
+    feed: say => { const fact = nextFact(); say(live => `${feedScene(live)}${t('Mniam, dzięki! W zamian ciekawostka:')}<br><b>${t(fact)}</b>`, 'feed'); },
+    entries: () => entries,
+    chips: () => ['ship', 'guarantee', 'hours', 'tickets', 'promo', 'starter'],
+    react: mood => head && head.play(MOODS[mood] || 'idle'),
+  });
+  new Pet(qa.root.querySelector('.pet-fab'), true);
+  head = new Pet(qa.root.querySelector('.pet-head'));
+})();
 </script>
 </body>
 </html>
